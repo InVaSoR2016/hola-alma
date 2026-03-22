@@ -1,4 +1,4 @@
-const CACHE = 'alma-v1';
+const CACHE = 'alma-v2';
 const ASSETS = [
   '/index.html',
   '/manifest.json'
@@ -19,12 +19,24 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.url.includes('api.anthropic.com') ||
+  // Never cache API calls - always go to network
+  if (e.request.url.includes('.netlify/functions') ||
+      e.request.url.includes('api.groq.com') ||
+      e.request.url.includes('api.anthropic.com') ||
       e.request.url.includes('fonts.googleapis.com') ||
       e.request.url.includes('fonts.gstatic.com')) {
+    e.respondWith(fetch(e.request));
     return;
   }
+
+  // For everything else: network first, fallback to cache
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request).catch(() => caches.match('/index.html')))
+    fetch(e.request)
+      .then(response => {
+        const clone = response.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone));
+        return response;
+      })
+      .catch(() => caches.match(e.request).then(cached => cached || caches.match('/index.html')))
   );
 });
