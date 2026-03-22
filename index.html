@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8B72CC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alma">
+<meta name="description" content="Tu diario emocional con inteligencia artificial">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Alma — Bienestar Emocional</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --lav: #C8B8E8; --lav-light: #F0EBFB; --lav-deep: #8B72CC;
+  --beige: #F7F1E8; --beige-mid: #EDE4D8; --sage: #A8C5A0; --sage-light: #E0EDD8;
+  --warm: #E8785A; --text-dark: #1E1820; --text-mid: #6B5B6A; --text-light: #A898A8; --white: #FFFDF9;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #1A1520;
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh;
+}
+
+/* Full screen on mobile */
+@media (max-width: 600px) {
+  body { background: var(--beige); align-items: flex-start; overflow: auto; }
+  .device { width: 100vw !important; height: 100vh !important; border-radius: 0 !important; box-shadow: none !important; }
+  .status { padding-top: env(safe-area-inset-top, 14px); }
+  .bottom-nav { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+
+.device {
+  width: 390px;
+  height: min(844px, 95vh);
+  background: var(--beige); border-radius: 40px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 8px #2A2235, 0 0 0 10px #3D3050;
+  overflow: hidden; position: relative; display: flex; flex-direction: column;
+}
+
+.status { display: flex; justify-content: space-between; padding: 14px 22px 8px; font-size: 0.7rem; font-weight: 500; color: var(--text-mid); flex-shrink: 0; }
+
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; animation: fadeIn 0.25s ease; }
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  display: none; margin: 0 16px 10px; background: var(--lav-deep); border-radius: 16px;
+  padding: 12px 14px; flex-direction: row; align-items: center; gap: 10px;
+}
+.install-banner.show { display: flex; }
+.install-text { flex: 1; font-size: 0.78rem; color: white; line-height: 1.4; }
+.install-text strong { font-weight: 500; display: block; }
+.btn-install { background: white; color: var(--lav-deep); border: none; border-radius: 10px; padding: 8px 14px; font-size: 0.75rem; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+.btn-dismiss { background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 1rem; padding: 4px; }
+
+/* ── HOME ── */
+.home-scroll { flex: 1; overflow-y: auto; padding-bottom: 8px; }
+.home-header { padding: 8px 22px 16px; }
+.home-greeting { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--text-dark); line-height: 1.3; }
+.home-date { font-size: 0.75rem; color: var(--text-light); margin-top: 4px; }
+.streak-card { margin: 0 16px 14px; background: linear-gradient(135deg, var(--lav-deep), #6A52AA); border-radius: 20px; padding: 16px 18px; color: white; display: flex; justify-content: space-between; align-items: center; }
+.streak-num { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; line-height: 1; }
+.streak-label { font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+.streak-icon { font-size: 2rem; }
+.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 14px; }
+.qa-btn { background: white; border: none; border-radius: 18px; padding: 18px 14px; cursor: pointer; text-align: left; transition: transform 0.15s; }
+.qa-btn:active { transform: scale(0.97); }
+.qa-icon { font-size: 1.5rem; margin-bottom: 8px; display: block; }
+.qa-title { font-size: 0.85rem; font-weight: 500; color: var(--text-dark); }
+.qa-sub { font-size: 0.72rem; color: var(--text-light); margin-top: 3px; }
+.qa-btn.primary { background: var(--lav-light); }
+.section-label { font-size: 0.75rem; font-weight: 500; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 16px 10px; }
+.entries-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.entry-card { background: white; border-radius: 16px; padding: 14px; display: flex; gap: 10px; align-items: flex-start; position: relative; overflow: hidden; }
+.entry-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:4px 0 0 4px; }
+.ec-happy::before { background:#F9C74F; }
+.ec-calm::before { background:var(--sage); }
+.ec-sad::before { background:var(--lav-deep); }
+.ec-anxious::before { background:var(--warm); }
+.ec-neutral::before { background:var(--beige-mid); }
+.ec-frustrated::before { background:#E07070; }
+.re-emoji { font-size: 1.3rem; }
+.re-info { flex: 1; min-width: 0; }
+.re-mood { font-size: 0.8rem; font-weight: 500; color: var(--text-dark); }
+.re-text { font-size: 0.75rem; color: var(--text-mid); margin-top: 3px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.re-date { font-size: 0.65rem; color: var(--text-light); margin-top: 4px; }
+.empty-state { text-align: center; padding: 30px 20px; color: var(--text-light); }
+.empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.empty-text { font-size: 0.85rem; line-height: 1.5; }
+
+/* ── CHECK-IN ── */
+.checkin-wrap { padding: 8px 20px 16px; flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.checkin-top-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--text-dark); }
+.checkin-sub { font-size: 0.82rem; color: var(--text-mid); margin-top: 4px; }
+.ai-question-card { background: white; border-radius: 18px; padding: 16px; }
+.ai-badge { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--lav-deep); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+.ai-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--warm); animation: pulse 2s infinite; flex-shrink: 0; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+.question-text { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; color: var(--text-dark); line-height: 1.5; }
+.emotions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.emo-btn { background: white; border: 2px solid transparent; border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer; transition: all 0.15s; }
+.emo-btn:active { transform: scale(0.96); }
+.emo-btn.selected { border-color: var(--lav-deep); background: var(--lav-light); }
+.emo-emoji { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+.emo-label { font-size: 0.68rem; color: var(--text-mid); font-weight: 500; }
+.intensity-wrap { background: white; border-radius: 16px; padding: 14px 16px; }
+.int-label { font-size: 0.78rem; color: var(--text-mid); font-weight: 500; margin-bottom: 10px; display: flex; justify-content: space-between; }
+.int-val { color: var(--lav-deep); font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--lav-deep); }
+.btn-primary-full { background: var(--text-dark); color: white; border: none; border-radius: 14px; padding: 15px; width: 100%; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+.btn-primary-full:active { background: var(--lav-deep); }
+.btn-primary-full:disabled { background: var(--beige-mid); color: var(--text-light); cursor: not-allowed; }
+
+/* ── RESULT ── */
+.result-wrap { padding: 16px 20px; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.result-header { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--text-dark); }
+.result-card { background: white; border-radius: 18px; padding: 16px; }
+.ai-loading { display: flex; gap: 5px; align-items: center; padding: 6px 0; }
+.dot-loader { width: 7px; height: 7px; border-radius: 50%; background: var(--lav-deep); animation: bounce 1.2s infinite; }
+.dot-loader:nth-child(2) { animation-delay: 0.2s; }
+.dot-loader:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0);} 30%{transform:translateY(-7px);} }
+
+/* ── DIARY ── */
+.diary-scroll { flex: 1; overflow-y: auto; }
+.diary-header { padding: 8px 20px 14px; display: flex; justify-content: space-between; align-items: center; }
+.diary-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--text-dark); }
+.btn-small { background: var(--lav-deep); color: white; border: none; border-radius: 20px; padding: 8px 14px; font-size: 0.75rem; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.diary-compose { margin: 0 16px 12px; background: white; border-radius: 18px; padding: 14px; }
+.compose-label { font-size: 0.7rem; color: var(--lav-deep); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+textarea { width: 100%; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--text-dark); resize: none; background: transparent; line-height: 1.6; }
+textarea::placeholder { color: var(--text-light); }
+.btn-analyze { background: var(--text-dark); color: white; border: none; border-radius: 12px; padding: 12px 18px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; cursor: pointer; margin-top: 10px; width: 100%; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-analyze:disabled { background: var(--beige-mid); color: var(--text-light); cursor: not-allowed; }
+.ai-response { margin: 0 16px 12px; background: linear-gradient(135deg, var(--lav-light), var(--sage-light)); border-radius: 18px; padding: 16px; display: none; }
+.ai-response.show { display: block; animation: fadeIn 0.4s ease; }
+.diary-entries-section { padding: 0 16px; }
+.diary-entry-card { background: white; border-radius: 16px; padding: 14px; margin-bottom: 10px; position: relative; overflow: hidden; }
+.diary-entry-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:4px 0 0 4px; background: var(--lav-deep); }
+.dec-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.dec-mood { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 500; color: var(--text-dark); }
+.dec-date { font-size: 0.68rem; color: var(--text-light); }
+.dec-text { font-size: 0.8rem; color: var(--text-mid); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dec-insight { margin-top: 8px; padding: 8px 10px; background: var(--lav-light); border-radius: 10px; font-size: 0.73rem; color: var(--lav-deep); line-height: 1.45; }
+
+/* ── MAP ── */
+.map-scroll { flex: 1; overflow-y: auto; }
+.map-inner { padding: 8px 20px 16px; }
+.map-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--text-dark); }
+.map-sub { font-size: 0.75rem; color: var(--text-light); margin-top: 3px; margin-bottom: 16px; }
+.week-bars { display: flex; gap: 8px; align-items: flex-end; height: 110px; margin-bottom: 16px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+.bar-day { font-size: 0.6rem; color: var(--text-light); font-weight: 500; }
+.bar-fill { width: 100%; border-radius: 6px 6px 3px 3px; min-height: 8px; transition: height 0.6s cubic-bezier(.34,1.56,.64,1); }
+.bar-emo { font-size: 0.82rem; }
+.mood-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.mood-card { background: white; border-radius: 16px; padding: 14px; }
+.mood-card-label { font-size: 0.68rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+.mood-card-val { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--text-dark); font-weight: 600; }
+.mood-card-sub { font-size: 0.7rem; color: var(--text-mid); margin-top: 3px; }
+.insight-box { background: #1E1820; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.insight-tag { font-size: 0.7rem; color: var(--sage); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; margin-bottom: 8px; }
+.insight-text { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; color: #EDE6F8; line-height: 1.55; font-style: italic; }
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  display: flex; justify-content: space-around; padding: 10px 16px 14px;
+  border-top: 1px solid var(--beige-mid); background: var(--beige); flex-shrink: 0;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 0.6rem; color: var(--text-light); font-weight: 500; cursor: pointer;
+  transition: color 0.15s; background: none; border: none;
+  font-family: 'DM Sans', sans-serif; padding: 5px 10px; border-radius: 12px;
+}
+.nav-item.active { color: var(--lav-deep); background: var(--lav-light); }
+.nav-icon { font-size: 1.2rem; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text-dark); color: white; padding: 10px 20px; border-radius: 20px;
+  font-size: 0.8rem; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="status"><span id="clock">9:41</span><span>●●● 🔋</span></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- ── HOME ── -->
+  <div class="screen active" id="screen-home">
+    <div class="install-banner" id="install-banner">
+      <div class="install-text">
+        <strong>Instalar Alma</strong>
+        Añade la app a tu pantalla de inicio
+      </div>
+      <button class="btn-install" id="btn-install">Instalar</button>
+      <button class="btn-dismiss" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+    </div>
+    <div class="home-scroll">
+      <div class="home-header">
+        <div class="home-greeting" id="home-greeting">Hola ✨<br>¿Cómo estás hoy?</div>
+        <div class="home-date" id="home-date"></div>
+      </div>
+      <div class="streak-card">
+        <div><div class="streak-num" id="streak-num">0</div><div class="streak-label" id="streak-label">días seguidos 🔥</div></div>
+        <div class="streak-icon">🌱</div>
+      </div>
+      <div class="quick-actions">
+        <button class="qa-btn primary" onclick="goTo('screen-checkin')">
+          <span class="qa-icon">✏️</span>
+          <div class="qa-title">Check-in diario</div>
+          <div class="qa-sub">2 minutos</div>
+        </button>
+        <button class="qa-btn" onclick="goTo('screen-diary')">
+          <span class="qa-icon">📓</span>
+          <div class="qa-title">Mi diario</div>
+          <div class="qa-sub">Escribe y analiza</div>
+        </button>
+        <button class="qa-btn" onclick="goTo('screen-map')">
+          <span class="qa-icon">🗺️</span>
+          <div class="qa-title">Mapa emocional</div>
+          <div class="qa-sub">Ver mi semana</div>
+        </button>
+        <button class="qa-btn" onclick="startBreathing()">
+          <span class="qa-icon">🌬️</span>
+          <div class="qa-title">Respiración</div>
+          <div class="qa-sub">Calmar ansiedad</div>
+        </button>
+      </div>
+      <div class="section-label">Entradas recientes</div>
+      <div class="entries-list" id="home-entries"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="goTo('screen-home')"><span class="nav-icon">🏠</span>Inicio</button>
+      <button class="nav-item" onclick="goTo('screen-checkin')"><span class="nav-icon">✏️</span>Check-in</button>
+      <button class="nav-item" onclick="goTo('screen-diary')"><span class="nav-icon">📓</span>Diario</button>
+      <button class="nav-item" onclick="goTo('screen-map')"><span class="nav-icon">🗺️</span>Mapa</button>
+    </div>
+  </div>
+
+  <!-- ── CHECK-IN ── -->
+  <div class="screen" id="screen-checkin">
+    <div class="checkin-wrap">
+      <div>
+        <div class="checkin-top-title">Check-in diario</div>
+        <div class="checkin-sub">¿Cómo te sientes ahora mismo?</div>
+      </div>
+      <div class="ai-question-card">
+        <div class="ai-badge"><div class="ai-pulse"></div>Alma te pregunta</div>
+        <div class="question-text" id="daily-question">¿Qué emoción describe mejor cómo te has sentido esta mañana?</div>
+      </div>
+      <div class="emotions-grid">
+        <button class="emo-btn" onclick="selectEmo(this,'😌','Tranquila','calm')"><span class="emo-emoji">😌</span><span class="emo-label">Tranquila</span></button>
+        <button class="emo-btn" onclick="selectEmo(this,'😔','Triste','sad')"><span class="emo-emoji">😔</span><span class="emo-label">Triste</span></button>
+        <button class="emo-btn" onclick="selectEmo(this,'😤','Frustrada','frustrated')"><span class="emo-emoji">😤</span><span class="emo-label">Frustrada</span></button>
+        <button class="emo-btn" onclick="selectEmo(this,'🥰','Feliz','happy')"><span class="emo-emoji">🥰</span><span class="emo-label">Feliz</span></button>
+        <button class="emo-btn" onclick="selectEmo(this,'😰','Ansiosa','anxious')"><span class="emo-emoji">😰</span><span class="emo-label">Ansiosa</span></button>
+        <button class="emo-btn" onclick="selectEmo(this,'😶','Neutral','neutral')"><span class="emo-emoji">😶</span><span class="emo-label">Neutral</span></button>
+      </div>
+      <div class="intensity-wrap">
+        <div class="int-label">Intensidad <span class="int-val" id="int-val">5 / 10</span></div>
+        <input type="range" min="1" max="10" value="5" id="intensity" step="1" oninput="document.getElementById('int-val').textContent=this.value+' / 10'">
+      </div>
+      <button class="btn-primary-full" id="btn-checkin-go" disabled onclick="doCheckin()">Obtener mi análisis ✨</button>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-home')"><span class="nav-icon">🏠</span>Inicio</button>
+      <button class="nav-item active" onclick="goTo('screen-checkin')"><span class="nav-icon">✏️</span>Check-in</button>
+      <button class="nav-item" onclick="goTo('screen-diary')"><span class="nav-icon">📓</span>Diario</button>
+      <button class="nav-item" onclick="goTo('screen-map')"><span class="nav-icon">🗺️</span>Mapa</button>
+    </div>
+  </div>
+
+  <!-- ── RESULT ── -->
+  <div class="screen" id="screen-result">
+    <div class="result-wrap">
+      <div class="result-header">Alma analizó tu estado 🌱</div>
+      <div class="result-card">
+        <div class="ai-badge"><div class="ai-pulse"></div>Análisis de Alma</div>
+        <div id="result-content"><div class="ai-loading"><div class="dot-loader"></div><div class="dot-loader"></div><div class="dot-loader"></div></div></div>
+      </div>
+      <div class="result-card" id="action-card" style="display:none">
+        <div class="ai-badge">🌬️ Micro-acción sugerida</div>
+        <div id="action-content" style="font-size:0.85rem;color:var(--text-mid);line-height:1.65;"></div>
+      </div>
+      <button class="btn-primary-full" onclick="goTo('screen-home');refreshHome()" id="btn-result-done" style="display:none">Guardar y volver al inicio ✓</button>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-home')"><span class="nav-icon">🏠</span>Inicio</button>
+      <button class="nav-item" onclick="goTo('screen-checkin')"><span class="nav-icon">✏️</span>Check-in</button>
+      <button class="nav-item" onclick="goTo('screen-diary')"><span class="nav-icon">📓</span>Diario</button>
+      <button class="nav-item" onclick="goTo('screen-map')"><span class="nav-icon">🗺️</span>Mapa</button>
+    </div>
+  </div>
+
+  <!-- ── DIARY ── -->
+  <div class="screen" id="screen-diary">
+    <div class="diary-scroll">
+      <div class="diary-header">
+        <div class="diary-title">Mi diario</div>
+        <button class="btn-small" onclick="clearDiaryCompose()">+ Nueva</button>
+      </div>
+      <div class="diary-compose">
+        <div class="compose-label"><div class="ai-pulse"></div>Escribe libremente</div>
+        <textarea id="diary-text" rows="5" placeholder="¿Qué está pasando en tu mente hoy? Escribe sin filtros..."></textarea>
+        <button class="btn-analyze" id="btn-analyze" onclick="analyzeDiary()" disabled>
+          <span>✨</span> Analizar con Alma IA
+        </button>
+      </div>
+      <div class="ai-response" id="ai-response">
+        <div class="ai-badge"><div class="ai-pulse"></div>Alma detectó</div>
+        <div id="ai-response-text"><div class="ai-loading"><div class="dot-loader"></div><div class="dot-loader"></div><div class="dot-loader"></div></div></div>
+      </div>
+      <div class="diary-entries-section" id="diary-entries-section">
+        <div class="section-label" style="margin-bottom:10px">Entradas anteriores</div>
+        <div id="diary-entries-list"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-home')"><span class="nav-icon">🏠</span>Inicio</button>
+      <button class="nav-item" onclick="goTo('screen-checkin')"><span class="nav-icon">✏️</span>Check-in</button>
+      <button class="nav-item active" onclick="goTo('screen-diary')"><span class="nav-icon">📓</span>Diario</button>
+      <button class="nav-item" onclick="goTo('screen-map')"><span class="nav-icon">🗺️</span>Mapa</button>
+    </div>
+  </div>
+
+  <!-- ── MAP ── -->
+  <div class="screen" id="screen-map">
+    <div class="map-scroll">
+      <div class="map-inner">
+        <div class="map-title">Tu semana 🗺️</div>
+        <div class="map-sub" id="map-sub">Mapa emocional</div>
+        <div class="week-bars" id="week-bars"></div>
+        <div class="mood-cards" id="mood-cards"></div>
+        <div class="insight-box">
+          <div class="insight-tag">✨ Insight de Alma</div>
+          <div class="insight-text" id="map-insight">Empieza tu primer check-in para ver tu mapa emocional aquí.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-home')"><span class="nav-icon">🏠</span>Inicio</button>
+      <button class="nav-item" onclick="goTo('screen-checkin')"><span class="nav-icon">✏️</span>Check-in</button>
+      <button class="nav-item" onclick="goTo('screen-diary')"><span class="nav-icon">📓</span>Diario</button>
+      <button class="nav-item active" onclick="goTo('screen-map')"><span class="nav-icon">🗺️</span>Mapa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE & STORAGE ──
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem('alma_'+k)); } catch(e) { return null; } },
+  set: (k,v) => localStorage.setItem('alma_'+k, JSON.stringify(v)),
+};
+
+function getEntries() { return DB.get('entries') || []; }
+function saveEntry(e) {
+  const entries = getEntries();
+  entries.unshift(e);
+  DB.set('entries', entries.slice(0, 100));
+}
+function getStreak() { return DB.get('streak') || { count: 0, lastDate: null }; }
+function updateStreak() {
+  const streak = getStreak();
+  const today = new Date().toDateString();
+  if (streak.lastDate === today) return streak.count;
+  const yesterday = new Date(Date.now()-86400000).toDateString();
+  streak.count = streak.lastDate === yesterday ? streak.count + 1 : 1;
+  streak.lastDate = today;
+  DB.set('streak', streak);
+  return streak.count;
+}
+
+// ── NAVIGATION ──
+let selectedEmo = null, selectedEmoLabel = null, selectedEmoClass = null;
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const map = { 'screen-home':0,'screen-checkin':1,'screen-diary':2,'screen-map':3 };
+  if (map[id] !== undefined) document.querySelectorAll('.nav-item')[map[id]].classList.add('active');
+  if (id === 'screen-map') renderMap();
+  if (id === 'screen-diary') renderDiaryEntries();
+}
+
+// ── CLOCK & DATE ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+updateClock(); setInterval(updateClock, 30000);
+
+const DAYS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function formatDate(d) {
+  const dt = new Date(d);
+  return `${DAYS[dt.getDay()]}, ${dt.getDate()} de ${MONTHS[dt.getMonth()]}`;
+}
+function timeAgo(d) {
+  const diff = Date.now() - new Date(d).getTime();
+  if (diff < 3600000) return 'Hace ' + Math.floor(diff/60000) + ' min';
+  if (diff < 86400000) return 'Hoy';
+  if (diff < 172800000) return 'Ayer';
+  return formatDate(d);
+}
+
+// ── HOME ──
+function refreshHome() {
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Buenos días' : hour < 18 ? 'Buenas tardes' : 'Buenas noches';
+  document.getElementById('home-greeting').innerHTML = `${greeting} ✨<br>¿Cómo estás hoy?`;
+  document.getElementById('home-date').textContent = formatDate(now);
+  const streak = getStreak();
+  document.getElementById('streak-num').textContent = streak.count;
+  const entries = getEntries().slice(0, 3);
+  const container = document.getElementById('home-entries');
+  if (!entries.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Tu diario está vacío.<br>Haz tu primer check-in ahora.</div></div>`;
+    return;
+  }
+  container.innerHTML = entries.map(e => `
+    <div class="entry-card ec-${e.emoClass}">
+      <div class="re-emoji">${e.emoji}</div>
+      <div class="re-info">
+        <div class="re-mood">${e.label}</div>
+        <div class="re-text">${e.text || e.analysis || '...'}</div>
+        <div class="re-date">${timeAgo(e.date)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── DAILY QUESTIONS ──
+const QUESTIONS = [
+  '¿Qué emoción describe mejor cómo te has sentido esta mañana?',
+  '¿Qué pensamiento ha ocupado más tu mente hoy?',
+  '¿Hay algo que te ha generado tensión en las últimas horas?',
+  '¿Qué momento del día de hoy ha sido el más significativo para ti?',
+  '¿Cómo describirías tu energía emocional en este momento?',
+  '¿Qué necesitarías para sentirte mejor hoy?',
+  '¿Hay algo que estés evitando sentir en este momento?',
+];
+document.getElementById('daily-question').textContent = QUESTIONS[new Date().getDay() % QUESTIONS.length];
+
+// ── EMOTIONS ──
+function selectEmo(btn, emoji, label, cls) {
+  document.querySelectorAll('.emo-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedEmo = emoji; selectedEmoLabel = label; selectedEmoClass = cls;
+  document.getElementById('btn-checkin-go').disabled = false;
+}
+
+// ── CHECKIN AI ──
+async function doCheckin() {
+  const intensity = document.getElementById('intensity').value;
+  goTo('screen-result');
+  document.getElementById('result-content').innerHTML = '<div class="ai-loading"><div class="dot-loader"></div><div class="dot-loader"></div><div class="dot-loader"></div></div>';
+  document.getElementById('action-card').style.display = 'none';
+  document.getElementById('btn-result-done').style.display = 'none';
+
+  let analysis = '', action = '';
+  try {
+    const res = await fetch('/.netlify/functions/alma', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        
+        system: `Eres Alma, una IA de bienestar emocional cálida y empática. Responde SOLO con JSON:
+{"validacion":"2-3 oraciones cálidas validando la emoción","insight":"1-2 oraciones de insight psicológico valioso","accion":"1 micro-acción concreta y específica para este momento"}`,
+        messages: [{ role: 'user', content: `Me siento ${selectedEmoLabel} ${selectedEmo} con intensidad ${intensity}/10.` }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(i => i.text||'').join('').replace(/```json|```/g,'').trim();
+    const p = JSON.parse(raw);
+    analysis = p.validacion + ' ' + p.insight;
+    action = p.accion;
+    document.getElementById('result-content').innerHTML = `
+      <p style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--text-dark);line-height:1.65;margin-bottom:10px;">${p.validacion}</p>
+      <p style="font-size:0.82rem;color:var(--text-mid);line-height:1.6;padding:10px;background:var(--lav-light);border-radius:10px;">${p.insight}</p>`;
+    document.getElementById('action-content').textContent = p.accion;
+  } catch(e) {
+    analysis = `Sentiste ${selectedEmoLabel} con intensidad ${intensity}/10. Reconocer tus emociones es un gran acto de autoconocimiento.`;
+    action = 'Toma 3 respiraciones profundas. Inhala 4s, sostén 4s, exhala 6s.';
+    document.getElementById('result-content').innerHTML = `<p style="font-size:0.85rem;color:var(--text-mid);line-height:1.6;">${analysis}</p>`;
+    document.getElementById('action-content').textContent = action;
+  }
+
+  // Save entry
+  saveEntry({ id: Date.now(), date: new Date().toISOString(), emoji: selectedEmo, label: selectedEmoLabel, emoClass: selectedEmoClass, intensity: parseInt(intensity), analysis, action, type: 'checkin' });
+  updateStreak();
+  document.getElementById('action-card').style.display = 'block';
+  document.getElementById('btn-result-done').style.display = 'block';
+
+  // Reset checkin
+  selectedEmo = null; selectedEmoLabel = null; selectedEmoClass = null;
+  document.querySelectorAll('.emo-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-checkin-go').disabled = true;
+  document.getElementById('intensity').value = 5;
+  document.getElementById('int-val').textContent = '5 / 10';
+}
+
+// ── DIARY ──
+document.getElementById('diary-text').addEventListener('input', function() {
+  document.getElementById('btn-analyze').disabled = this.value.trim().length < 10;
+});
+
+function clearDiaryCompose() {
+  document.getElementById('diary-text').value = '';
+  document.getElementById('btn-analyze').disabled = true;
+  document.getElementById('ai-response').classList.remove('show');
+}
+
+function renderDiaryEntries() {
+  const entries = getEntries().filter(e => e.text);
+  const list = document.getElementById('diary-entries-list');
+  if (!entries.length) { list.innerHTML = '<div style="font-size:0.8rem;color:var(--text-light);text-align:center;padding:16px;">Aún no hay entradas de diario guardadas.</div>'; return; }
+  list.innerHTML = entries.map(e => `
+    <div class="diary-entry-card">
+      <div class="dec-top">
+        <div class="dec-mood">${e.emoji || '📝'} ${e.label || 'Entrada'}</div>
+        <div class="dec-date">${timeAgo(e.date)}</div>
+      </div>
+      <div class="dec-text">${e.text}</div>
+      ${e.analysis ? `<div class="dec-insight">✨ ${e.analysis}</div>` : ''}
+    </div>`).join('');
+}
+
+async function analyzeDiary() {
+  const text = document.getElementById('diary-text').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('btn-analyze');
+  btn.disabled = true; btn.innerHTML = '<span>⏳</span> Analizando...';
+  const resp = document.getElementById('ai-response');
+  resp.classList.add('show');
+  document.getElementById('ai-response-text').innerHTML = '<div class="ai-loading"><div class="dot-loader"></div><div class="dot-loader"></div><div class="dot-loader"></div></div>';
+
+  let reply = '';
+  try {
+    const res = await fetch('/.netlify/functions/alma', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        
+        system: `Eres Alma. Analiza diarios emocionales con calidez. Máximo 3 oraciones. Detecta lo no dicho. Habla en "tú". Sin lenguaje clínico.`,
+        messages: [{ role: 'user', content: `Entrada de diario: "${text}"` }]
+      })
+    });
+    const data = await res.json();
+    reply = data.content.map(i => i.text||'').join('');
+  } catch(e) {
+    reply = 'Lo que escribiste refleja una mente activa y reflexiva. Poner tus pensamientos en palabras ya es un acto valioso de autoconocimiento. 🌱';
+  }
+
+  document.getElementById('ai-response-text').innerHTML = `<p style="font-family:'Cormorant Garamond',serif;font-size:0.98rem;color:var(--text-dark);line-height:1.65;">${reply}</p>`;
+  saveEntry({ id: Date.now(), date: new Date().toISOString(), emoji: '📝', label: 'Entrada de diario', emoClass: 'neutral', text, analysis: reply, type: 'diary' });
+  renderDiaryEntries();
+  btn.disabled = false; btn.innerHTML = '<span>✨</span> Analizar con Alma IA';
+  showToast('Entrada guardada ✓');
+}
+
+// ── MAP ──
+const EMO_COLORS = { happy:'#F4845F', calm:'#A8C5A0', sad:'#9B86CC', anxious:'#E8D070', frustrated:'#E07070', neutral:'#C8B8E8' };
+
+function renderMap() {
+  const entries = getEntries().filter(e => e.type === 'checkin');
+  const now = new Date();
+  const days = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+  const barsHTML = Array.from({length:7}, (_,i) => {
+    const d = new Date(now); d.setDate(d.getDate() - (6-i));
+    const dayEntries = entries.filter(e => new Date(e.date).toDateString() === d.toDateString());
+    const last = dayEntries[0];
+    const height = last ? Math.max(20, last.intensity * 9) : 8;
+    const color = last ? (EMO_COLORS[last.emoClass] || '#C8B8E8') : 'var(--beige-mid)';
+    const isToday = d.toDateString() === now.toDateString();
+    return `<div class="bar-col">
+      <div class="bar-emo">${last ? last.emoji : '·'}</div>
+      <div class="bar-fill" style="height:${height}%;background:${color};${isToday?'border:2px solid '+color+';opacity:1':'opacity:0.75'}"></div>
+      <div class="bar-day" style="${isToday?'color:var(--lav-deep);font-weight:600':''}">${days[d.getDay()]}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('week-bars').innerHTML = barsHTML;
+
+  const now_m = new Date(); now_m.setDate(now_m.getDate()-6);
+  const weekEntries = entries.filter(e => new Date(e.date) >= now_m);
+  const streak = getStreak();
+
+  let topEmo = 'Sin datos', topDay = 'Sin datos';
+  if (weekEntries.length) {
+    const freq = {}; weekEntries.forEach(e => { freq[e.label] = (freq[e.label]||0)+1; });
+    topEmo = Object.entries(freq).sort((a,b)=>b[1]-a[1])[0][0];
+    const dayFreq = {}; weekEntries.forEach(e => { const d = DAYS[new Date(e.date).getDay()]; dayFreq[d] = (dayFreq[d]||0)+(e.intensity||5); });
+    if (Object.keys(dayFreq).length) topDay = Object.entries(dayFreq).sort((a,b)=>b[1]-a[1])[0][0];
+  }
+
+  document.getElementById('mood-cards').innerHTML = `
+    <div class="mood-card"><div class="mood-card-label">Emoción principal</div><div class="mood-card-val">${weekEntries[0]?.emoji||'🌱'} ${topEmo}</div><div class="mood-card-sub">Esta semana</div></div>
+    <div class="mood-card"><div class="mood-card-label">Mejor día</div><div class="mood-card-val">📅 ${topDay}</div><div class="mood-card-sub">Mayor energía</div></div>
+    <div class="mood-card"><div class="mood-card-label">Racha actual</div><div class="mood-card-val">🔥 ${streak.count} días</div><div class="mood-card-sub">${streak.count>0?'¡Sigue así!':'Empieza hoy'}</div></div>
+    <div class="mood-card"><div class="mood-card-label">Entradas totales</div><div class="mood-card-val">📝 ${entries.length}</div><div class="mood-card-sub">Check-ins guardados</div></div>`;
+
+  const insights = [
+    weekEntries.length === 0 ? 'Haz tu primer check-in para empezar a ver tus patrones emocionales aquí.' :
+    weekEntries.length < 3 ? 'Estás comenzando tu viaje emocional. Cada registro te acerca más al autoconocimiento.' :
+    `Llevas ${weekEntries.length} check-ins esta semana. Tu emoción más frecuente ha sido ${topEmo.toLowerCase()}. Los patrones empiezan a revelarse.`
+  ];
+  document.getElementById('map-insight').textContent = insights[0];
+  document.getElementById('map-sub').textContent = `Mapa emocional · ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+// ── BREATHING ──
+function startBreathing() {
+  showToast('🌬️ Inhala 4s... sostén 4s... exhala 6s');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── PWA INSTALL ──
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('btn-install').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') showToast('🌱 ¡Alma instalada!');
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ── INIT ──
+refreshHome();
+</script>
+</body>
+</html>
