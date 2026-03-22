@@ -3,25 +3,31 @@ exports.handler = async (event) => {
 
   try {
     const { messages, system } = JSON.parse(event.body);
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+
+    const groqMessages = [];
+    if (system) groqMessages.push({ role: 'system', content: system });
+    groqMessages.push(...messages);
+
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
+        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: 'llama-3.3-70b-versatile',
         max_tokens: 1000,
-        system,
-        messages
+        messages: groqMessages
       })
     });
+
     const data = await res.json();
+    const text = data.choices?.[0]?.message?.content || '';
+
     return {
       statusCode: 200,
       headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      body: JSON.stringify({ content: [{ type: 'text', text }] })
     };
   } catch (e) {
     return { statusCode: 500, body: JSON.stringify({ error: e.message }) };
